@@ -7,8 +7,8 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 ## Syllabus
 1. The model: offer request, offer, order (discussion) - DONE 2026-12-17
 2. First search: auth, versioning, Duffel Airways (hands-on) - DONE 2026-12-17
-3. Offers: choosing, expiry, price changes (hands-on) <- CURRENT
-4. Booking an order: passengers, payment, failures (hands-on)
+3. Offers: choosing, expiry, price changes (hands-on) - DONE 2026-12-17
+4. Booking an order: passengers, payment, failures (hands-on) <- CURRENT
 5. Webhooks: receiving, verifying, duplicates (hands-on)
 6. Airline-initiated changes (hands-on)
 7. Solutions Engineer round (discussion)
@@ -27,9 +27,15 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 - Not covered yet: what the Duffel-Version header is for. Success status code of a search not yet reported by Jay.
 
 ### Module 3 (opened 2026-12-17)
-- Pending assignment, part 1: search LHR -> STN (scripted price change), pick one ZZ offer, re-fetch it by id, compare old and new price. Question: what should the code do when the price differs?
-- Next, part 2: expired offer, route LGW -> LHR.
-- To watch for: total_amount is a string; comparing expiry needs datetime.now(timezone.utc).
+- Settled: an offer is NOT a firm promise before expiry. LHR -> STN showed one offer id go from 32.23 to 42.23 GBP. He first compared two separate searches (two ids), then fixed it with GET by id.
+- Settled: on a price change, tell the customer the new price AND get their agreement; on a gone offer (LGW -> LHR, 422 offer_no_longer_available) run a new search. Use the error `code`, not title/message/type.
+- Corrected: he thought the old price was still a valid offer; it is an old copy of the same offer.
+- Done: check_offer(saved_offer) returns same / changed / gone; search() is called outside it. Small leftover: the not_found and else branches still print and return None instead of returning "error".
+- Teaching note: describing the refactor in words did not land; a small target test with expected output did.
+
+### Module 4 (opened 2026-12-17)
+- Pending assignment, part 1: book.py books one Duffel Airways offer on LHR -> JFK with a made-up passenger and balance payment, only if check_offer returns "same"; print order id and booking reference. His saved offer does not keep the passenger ids the booking needs.
+- Next, part 2: failures (LHR -> LGW order creation error) and when a retry is safe.
 
 ## Doc references
 - Test mode: https://duffel.com/docs/api/overview/test-mode

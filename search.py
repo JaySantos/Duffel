@@ -32,7 +32,7 @@ def search():
     if result.status_code >= 400:
         print(f"Error: {result.json()}")
         return
-    print(f"Number of offers: {len(result.json()['data']['offers'])}")
+    # print(f"Number of offers: {len(result.json()['data']['offers'])}")
     filtered_offers = [
         offer
         for offer in result.json()["data"]["offers"]
@@ -40,8 +40,18 @@ def search():
     ]
     for offer in filtered_offers:
         print(
-            f"Airline Name: {offer['owner']['name']}, Total Price: {offer['total_amount']} {offer['total_currency']}, Valid until {datetime.fromisoformat(offer['expires_at']).strftime('%Y-%m-%d %H:%M:%S')}"
+            f"ID: {offer['id']}, Airline Name: {offer['owner']['name']}, Total Price: {offer['total_amount']} {offer['total_currency']}, Valid until {datetime.fromisoformat(offer['expires_at']).strftime('%Y-%m-%d %H:%M:%S')}"
         )
+        output = {
+            "id": offer["id"],
+            "airline_name": offer["owner"]["name"],
+            "price": offer["total_amount"],
+            "total_currency": offer["total_currency"],
+            "expires_at": datetime.fromisoformat(offer["expires_at"]).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+        }
+        return output
 
 
 search()
