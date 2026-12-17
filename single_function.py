@@ -105,10 +105,6 @@ def check_offer(saved_offer):
             return "same"
 
 
-# single_function("LHR", "JFK")
-# single_function("LHR", "STN")
-# single_function("LGW", "LHR")
-
 for origin, destination in [("LHR", "JFK"), ("LHR", "STN"), ("LGW", "LHR")]:
     saved_offer = search(origin, destination)
     result = check_offer(saved_offer)
