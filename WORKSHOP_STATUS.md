@@ -2,7 +2,7 @@
 
 Format: Socratic. Jay writes all code; Claude asks one question at a time, reviews, and does not hand over solutions.
 Goal: small test-mode integration before the Duffel Solutions Engineer call.
-Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in .env as API_KEY. Call date: not yet given.
+Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in .env as API_KEY. Call date: Monday 2026-12-21. Plan: finish Module 6 on Friday 18 Dec, Module 7 over the weekend.
 
 ## Syllabus
 1. The model: offer request, offer, order (discussion) - DONE 2026-12-17
@@ -10,8 +10,8 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 3. Offers: choosing, expiry, price changes (hands-on) - DONE 2026-12-17
 4. Booking an order: passengers, payment, failures (hands-on) - DONE 2026-12-18
 5. Webhooks: receiving, verifying, duplicates (hands-on) - DONE 2026-12-18
-6. Airline-initiated changes (hands-on) <- CURRENT
-7. Solutions Engineer round (discussion)
+6. Airline-initiated changes (hands-on) - DONE 2026-12-18
+7. Solutions Engineer round (discussion) <- CURRENT
 
 ## Progress
 ### Module 1 (done 2026-12-17)
@@ -54,7 +54,18 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 - Known limit: handled events live in an in-memory set, lost on restart; a live system needs a database.
 
 ### Module 6 (opened 2026-12-18)
-- Pending, step 1: book LHR -> LTN, then GET /air/airline_initiated_changes?order_id=... (each call creates a new simulated change), compare removed and added, and see whether a webhook also arrives.
+- Booked ord_0000BDZeoctUArOAW8jh32 (ref KNNR2Z) on LHR -> LTN; check_changes.py returns the change.
+- Done 2026-12-18: check_changes.py picks the latest change by created_at, shows BEFORE/AFTER, offers the choices from available_actions, and accepts; action_taken went from None to accepted. He decided the customer must choose, not the code.
+- Observed: the first run showed 06:00 -> 07:00, a later run 20:00 -> 21:00. It looks like each fetch on this test route stacks another one-hour delay.
+- WARNING: do not call the changes list from the webhook handler on LHR -> LTN. Each fetch creates a change, which fires a webhook, which would fetch again: an endless loop.
+- Leftovers: menu prints double numbers; an order whose only action is `update` would loop forever in request_user_input; change/cancel do nothing; no error check on accept; pair idempotency_key with type.
+- Closed with: the event alone is not enough for the email; the server must fetch the change (aic id, for the times) and the order (for the passenger's name and email).
+- Backup for missed webhooks: GET /air/orders has a requires_action filter for orders with unanswered airline changes.
+
+### Module 7 (opened 2026-12-18, planned for the weekend)
+- Pending: a two-minute spoken story of the integration, in his own words: what he built, one problem he found, how he solved it.
+- Material: the timeout that still created a paid order; v2 vs v1 signature label; the forged event that could block a real one; the simulated airline change firing a webhook.
+- Then: customer-style practice questions, one at a time.
 
 ## Doc references
 - Test mode: https://duffel.com/docs/api/overview/test-mode
@@ -66,6 +77,7 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 - Offers: https://duffel.com/docs/api/offers
 
 ## Open points
-- Docs read so far do not say whether the simulated airline change (LHR -> LTN) also fires the webhook. Test in Module 6.
+- ANSWERED 2026-12-18: fetching the changes for a LHR -> LTN order in test mode DID fire order.airline_initiated_change_detected to his server. The docs he and Claude read do not mention this.
+- The event carries only the order id and aic_id, not the new times, so the code must fetch the change. Its idempotency_key was an `orr_...` id.
 
 Never store the access token in this folder's tracked files or in chat.
