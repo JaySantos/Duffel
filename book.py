@@ -112,7 +112,8 @@ def check_order_status(offer_id):
 
 
 # saved_offer = search("LHR", "JFK")  # OK
-saved_offer = search("LHR", "LGW")  # Airline Unknown
+saved_offer = search("LHR", "LTN")  # OK
+# saved_offer = search("LHR", "LGW")  # Airline Unknown
 # find_order_by_offer_id("off_035GNzX8D2jsQUkl7OATEO")
 result = check_offer(saved_offer)
 if result == "same":

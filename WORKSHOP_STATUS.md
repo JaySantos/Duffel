@@ -9,8 +9,8 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 2. First search: auth, versioning, Duffel Airways (hands-on) - DONE 2026-12-17
 3. Offers: choosing, expiry, price changes (hands-on) - DONE 2026-12-17
 4. Booking an order: passengers, payment, failures (hands-on) - DONE 2026-12-18
-5. Webhooks: receiving, verifying, duplicates (hands-on) <- CURRENT
-6. Airline-initiated changes (hands-on)
+5. Webhooks: receiving, verifying, duplicates (hands-on) - DONE 2026-12-18
+6. Airline-initiated changes (hands-on) <- CURRENT
 7. Solutions Engineer round (discussion)
 
 ## Progress
@@ -44,9 +44,17 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 - Small leftovers: add "do not book again" to the never-found message; loop is 30s for testing, 130s for real; a failed lookup would still crash on KeyError 'data'; booking code at the bottom of book.py is not behind `if __name__ == "__main__":`.
 
 ### Module 5 (opened 2026-12-18)
-- Pending assignment, step 1: webhook_server.py, a local Flask receiver that accepts POST /webhooks, prints the body and returns 200; test it locally with a made-up event.
-- Pending question: could Duffel reach that address on his laptop?
-- Next: public tunnel, create the webhook (secret is shown only once), ping, signature check on the raw body, duplicates via idempotency_key.
+- Flask was new to him; a working example of something different (/hello) that he adapted worked well.
+- Done: webhook_server.py receives POST /webhooks; public address via `cloudflared tunnel --url http://localhost:5000` (the address changes on restart, so the webhook URL must then be updated); create_webhook.py subscribed to order.created and order.airline_initiated_change_detected; WEBHOOK_SECRET in .env; real order.created events arrive after book.py.
+- Done: is_from_duffel() returns True for a real event and False for an unsigned fake.
+- FINDING (good for the call): the docs show `X-Duffel-Signature: t=...,v1=...`, but his real events on 2026-12-18 arrived with `v2=`. The documented method (HMAC-SHA256 of "t.rawbody", lowercase hex) still verifies. Code that looks for the `v1` label would fail.
+- Done: unsigned, forged and malformed events get 400; the signature check runs before anything else (he first had the duplicate check acting on unverified events, so a forged event could email the customer AND make the real one look like a duplicate; fixed and re-tested).
+- Done: duplicates are recognised with idempotency_key and answered with 200 (an error would make Duffel retry, for up to 72 hours per the docs).
+- Experiment: POST /air/webhooks/events/{id}/actions/redeliver resent the event with the same id, idempotency_key and created_at; only the signature and its timestamp changed.
+- Known limit: handled events live in an in-memory set, lost on restart; a live system needs a database.
+
+### Module 6 (opened 2026-12-18)
+- Pending, step 1: book LHR -> LTN, then GET /air/airline_initiated_changes?order_id=... (each call creates a new simulated change), compare removed and added, and see whether a webhook also arrives.
 
 ## Doc references
 - Test mode: https://duffel.com/docs/api/overview/test-mode
