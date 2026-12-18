@@ -8,8 +8,8 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 1. The model: offer request, offer, order (discussion) - DONE 2026-12-17
 2. First search: auth, versioning, Duffel Airways (hands-on) - DONE 2026-12-17
 3. Offers: choosing, expiry, price changes (hands-on) - DONE 2026-12-17
-4. Booking an order: passengers, payment, failures (hands-on) <- CURRENT
-5. Webhooks: receiving, verifying, duplicates (hands-on)
+4. Booking an order: passengers, payment, failures (hands-on) - DONE 2026-12-18
+5. Webhooks: receiving, verifying, duplicates (hands-on) <- CURRENT
 6. Airline-initiated changes (hands-on)
 7. Solutions Engineer round (discussion)
 
@@ -34,8 +34,19 @@ Assumed stack: Python 3.14 + requests + python-dotenv, VS Code, .venv; token in 
 - Teaching note: describing the refactor in words did not land; a small target test with expected output did.
 
 ### Module 4 (opened 2026-12-17)
-- Pending assignment, part 1: book.py books one Duffel Airways offer on LHR -> JFK with a made-up passenger and balance payment, only if check_offer returns "same"; print order id and booking reference. His saved offer does not keep the passenger ids the booking needs.
-- Next, part 2: failures (LHR -> LGW order creation error) and when a retry is safe.
+- Part 1 done: book.py booked ord_0000BDYAaKw1dL6jptS3lY (ref O4NXBE). Payload combines offer data, customer details, and the passenger id Duffel assigned at search time.
+- Part 2, timeouts: his first answer was "a timeout means not booked". He then worked out that a retry could double-book and that the code must look up the result first, by offer_id (GET /air/orders?offer_id=...), the one id held before sending.
+- Proved the lookup with a known-good order before trusting empty lists.
+- Experiment: timeout=0.1 gave a read timeout and no order in 30s; a timeout just under the normal duration (booking takes < 0.5s in test mode) gave a read timeout AND a real paid order, ord_0000BDYDickqS9VkqkbADG (ref YJ7JRL, 228.53 GBP). Good story for the call.
+- He settled on checking for 130s (Duffel's 120s maximum plus margin) while the customer sees "processing, please wait".
+- LHR -> LGW returns 502 airline_unknown, which is NOT a clear "not booked": the docs say contact support (with request_id) and do not retry. Rule: repeat lookups freely, never repeat a purchase until the first outcome is known.
+- Done (code reviewed, outputs of the last three runs not pasted): book.py separates booked / found after timeout or 5xx / never found / rejected.
+- Small leftovers: add "do not book again" to the never-found message; loop is 30s for testing, 130s for real; a failed lookup would still crash on KeyError 'data'; booking code at the bottom of book.py is not behind `if __name__ == "__main__":`.
+
+### Module 5 (opened 2026-12-18)
+- Pending assignment, step 1: webhook_server.py, a local Flask receiver that accepts POST /webhooks, prints the body and returns 200; test it locally with a made-up event.
+- Pending question: could Duffel reach that address on his laptop?
+- Next: public tunnel, create the webhook (secret is shown only once), ping, signature check on the raw body, duplicates via idempotency_key.
 
 ## Doc references
 - Test mode: https://duffel.com/docs/api/overview/test-mode

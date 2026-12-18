@@ -52,8 +52,9 @@ def search(origin, destination):
             "price": offer["total_amount"],
             "total_currency": offer["total_currency"],
             "expires_at": datetime.fromisoformat(offer["expires_at"]).strftime(
-                "%Y-%m-%d %H:%M:%S"
+                "%Y-%m-%d %H:%M:%S",
             ),
+            "passenger_id": result.json()["data"]["passengers"][0]["id"],
         }
         return output
 
@@ -105,7 +106,7 @@ def check_offer(saved_offer):
             return "same"
 
 
-for origin, destination in [("LHR", "JFK"), ("LHR", "STN"), ("LGW", "LHR")]:
-    saved_offer = search(origin, destination)
-    result = check_offer(saved_offer)
-    print(origin, destination, "->", result)
+# for origin, destination in [("LHR", "JFK"), ("LHR", "STN"), ("LGW", "LHR")]:
+#     saved_offer = search(origin, destination)
+#     result = check_offer(saved_offer)
+#     print(origin, destination, "->", result)
